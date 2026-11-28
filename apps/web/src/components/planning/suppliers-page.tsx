@@ -4,6 +4,7 @@ import { Trophy } from "lucide-react";
 import { useState } from "react";
 
 import { DateCell, PlanningIssues, RecommendationNote } from "@/components/planning/shared";
+import { SupplierTrends } from "@/components/planning/supplier-trends";
 import { ErrorState, Panel, Skeleton } from "@/components/data/widget";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -170,6 +171,7 @@ export function SuppliersPage() {
           </div>
         </Panel>
       ) : null)}
+      {data && !error && <SupplierTrends item={data.item_id} />}
     </div>
   );
 }

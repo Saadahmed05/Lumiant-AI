@@ -10,6 +10,7 @@ _23 Nov 2026. Design system reference: `UI_UX_DESIGN_SYSTEM.md`. Brand: `BRAND_I
 | Planning workspaces (Orders & materials, BOM explorer) | Done and verified | `components/planning/planning-page.tsx`; e2e |
 | Supplier comparison workspace | Done and verified | `components/planning/suppliers-page.tsx`; e2e |
 | Commitment protection workspace (at-risk orders, options table on the full timeline, exposure, fallbacks) | Done and verified | `components/planning/commitments-page.tsx`, `/commitments`; e2e; browser-checked with live demo-delta data |
+| Supplier trends: price and rejection charts comparing suppliers, dashed least-squares trendlines, direct labels, table view | Done and verified | `components/planning/supplier-trends.tsx` on `/suppliers`; palette validated on both surfaces; e2e; checked in light and dark |
 | "Protect this order" link on late fulfilment lines (procurement users only) | Done and verified | `planning-page.tsx`; e2e |
 | Sidebar logo enlarged to 160 px; teal line removed from the light logo | Done and verified | `app-shell.tsx`, `BRAND_IMPLEMENTATION.md`; e2e width check |
 | Item master (duplicates, lifecycle) | Done and verified | `components/planning/master-data-page.tsx`; e2e |

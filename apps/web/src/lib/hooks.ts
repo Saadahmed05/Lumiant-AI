@@ -11,6 +11,7 @@ import {
   type Me,
   type BomLineView,
   type CommitmentAnalysis,
+  type SupplierTrendReport,
   type ExcessSupply,
   type PlannedOrder,
   type PlanningMeta,
@@ -114,6 +115,14 @@ export const useSupplierComparison = (q: SupplierQuery | null) =>
   });
 
 export const useCommitments = () => useQuery(queries.commitments());
+
+export const useSupplierTrends = (item: string | null) =>
+  useQuery({
+    queryKey: ["planning", "supplier-trends", item],
+    queryFn: () => api.get<SupplierTrendReport>("/api/planning/supplier-trends", { item: item ?? "" }),
+    enabled: !!item,
+    retry: false,
+  });
 
 export const useCommitment = (order: string | null) =>
   useQuery({

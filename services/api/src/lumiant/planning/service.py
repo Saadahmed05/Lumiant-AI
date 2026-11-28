@@ -24,6 +24,7 @@ from lumiant.planning.model import SupplierPolicy
 from lumiant.planning.mrp import MrpResult, run_mrp
 from lumiant.planning.obsolescence import review
 from lumiant.planning.suppliers import compare_suppliers
+from lumiant.planning.trends import supplier_trends
 from lumiant.query.service import QueryService
 
 POLICIES: dict[str, SupplierPolicy] = {
@@ -237,6 +238,21 @@ class PlanningService:
         )
         self._record(principal, "lifecycle", "item")
         return {**self._meta(loaded), "findings": jsonable(findings)}
+
+    def supplier_trends(self, principal: Principal, item_id: str, today: date | None = None) -> dict[str, Any]:
+        """Price and quality over time per supplier for one item, with fitted trendlines (needs cost access)."""
+        if not principal.has(Permission.COST_READ):
+            raise AppError(
+                "forbidden_field", "Supplier price trends need cost access, which your role does not have.", 403
+            )
+        loaded = self._load(principal, today)
+        report = supplier_trends(
+            item_id, prices=loaded.prices, deliveries=loaded.deliveries, suppliers=loaded.suppliers
+        )
+        if not report.suppliers:
+            raise AppError("not_found", f"No received purchases of {item_id} in your scope, so there is no trend.", 404)
+        self._record(principal, "supplier_trends", "purchase_record")
+        return {**self._meta(loaded), **jsonable(report)}
 
     def commitments(self, principal: Principal, today: date | None = None) -> dict[str, Any]:
         """Open order lines that are late or cannot be dated: the candidates for commitment protection."""
