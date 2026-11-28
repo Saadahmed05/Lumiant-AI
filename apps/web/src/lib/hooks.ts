@@ -12,6 +12,10 @@ import {
   type BomLineView,
   type CommitmentAnalysis,
   type SupplierTrendReport,
+  type PurchasePlan,
+  type LeadTimeRow,
+  type BalanceRow,
+  type TransferSuggestion,
   type ExcessSupply,
   type PlannedOrder,
   type PlanningMeta,
@@ -115,6 +119,23 @@ export const useSupplierComparison = (q: SupplierQuery | null) =>
   });
 
 export const useCommitments = () => useQuery(queries.commitments());
+
+export const usePurchasePlan = () =>
+  useQuery({ queryKey: ["planning", "purchase-plan"], queryFn: () => api.get<PurchasePlan>("/api/planning/purchase-plan"), retry: false });
+
+export const useLeadTimes = () =>
+  useQuery({
+    queryKey: ["planning", "lead-times"],
+    queryFn: () => api.get<PlanningMeta & { rows: LeadTimeRow[]; summary: { items: number; missing: number; check: number } }>("/api/planning/lead-times"),
+  });
+
+export const useBalance = () =>
+  useQuery({
+    queryKey: ["planning", "balance"],
+    queryFn: () =>
+      api.get<PlanningMeta & { rows: BalanceRow[]; transfers: TransferSuggestion[]; summary: Partial<Record<BalanceRow["status"], number>> }>("/api/planning/balance"),
+    retry: false,
+  });
 
 export const useSupplierTrends = (item: string | null) =>
   useQuery({

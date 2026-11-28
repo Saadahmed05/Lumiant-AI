@@ -434,6 +434,64 @@ export type SupplierTrendReport = PlanningMeta & {
   findings: string[];
 };
 
+/** Procurement views (/api/planning/purchase-plan, /lead-times, /balance). */
+export type PurchaseLine = {
+  planned_order: string;
+  item_id: string;
+  description: string;
+  warehouse_id: string;
+  quantity: string;
+  need: string;
+  release: string | null;
+  release_overdue: boolean;
+  for_orders: string[];
+  supplier_id: string | null;
+  supplier_name: string;
+  unit_cost: string | null;
+  total_cost: string | null;
+  currency: string;
+  earliest_delivery: string | null;
+  meets_need_date: boolean | null;
+  eligible_suppliers: number;
+  faster_option: string;
+  notes: string[];
+};
+
+export type PurchasePlan = PlanningMeta & {
+  lines: PurchaseLine[];
+  summary: { lines: number; overdue: number; without_supplier: number; late_vs_need: number; totals: Record<string, string> };
+};
+
+export type LeadTimeRow = {
+  item_id: string;
+  description: string;
+  warehouse_id: string | null;
+  procurement: string;
+  lead_days: number | null;
+  receiving_days: number;
+  inspection_days: number;
+  total_days: number | null;
+  suppliers: { supplier_id: string; supplier_name: string; lead_days: number | null; approved: boolean }[];
+  fastest_supplier: string;
+  fastest_days: number | null;
+  status: "ok" | "missing" | "check";
+  note: string;
+};
+
+export type BalanceRow = {
+  item_id: string;
+  description: string;
+  warehouse_id: string;
+  on_hand: string;
+  safety_stock: string;
+  shortage: string;
+  first_need: string | null;
+  spare: string;
+  status: "shortage" | "below_safety" | "surplus" | "balanced";
+};
+
+export type TransferSuggestion = { item_id: string; source: string; destination: string; quantity: string; reduces_purchase: boolean; note: string };
+
 export type DuplicateFinding = {
   item_a: string;
   item_b: string;
@@ -442,6 +500,36 @@ export type DuplicateFinding = {
   similarity: number;
   reasons: string[];
   action: string;
+  review?: DuplicateReview;
+};
+
+export type DuplicateUsage = {
+  item_id: string;
+  on_hand: string;
+  warehouses: string[];
+  open_supply: string;
+  open_supply_refs: string[];
+  open_demand: string;
+  used_in_boms: string[];
+  suppliers: string[];
+  last_issue: string | null;
+};
+
+/** Why a pair was classified, how each record is used, and what to do (planning/duplicate_review.py). */
+export type DuplicateReview = {
+  summary: string;
+  comparison: { field: string; a: string; b: string; match: "same" | "similar" | "different" | "missing" }[];
+  checks: { check: string; result: "same" | "different" | "not_recorded"; detail: string }[];
+  usage: Record<string, DuplicateUsage>;
+  recommendation: {
+    decision: "merge" | "review_then_merge" | "correct_master_data" | "check_units" | "keep_both";
+    title: string;
+    keep: string | null;
+    retire: string | null;
+    keep_reason: string;
+    steps: string[];
+    urgency: "high" | "normal";
+  };
 };
 
 export type LifecycleFinding = {

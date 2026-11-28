@@ -23,3 +23,13 @@ _23 Nov 2026. Design system reference: `UI_UX_DESIGN_SYSTEM.md`. Brand: `BRAND_I
 | Before/after screenshots | Captured during browser checks (23 Nov) | Not stored in the repository |
 
 **Honest assessment:** the visual identity, navigation and new workspaces are a real improvement in task flow. For example, a late order now explains itself in one click, and supplier choice is one screen instead of several analyses. The executive dashboard and the procurement directory pages remain the largest UX gaps.
+
+## 29 Nov 2026
+
+| Item | Status | Evidence |
+|---|---|---|
+| Logo without a box (transparent artwork, no plate) | Done and verified | `brand-logo.tsx`, `BRAND_IMPLEMENTATION.md`; checked in both themes |
+| Analyst filter bar (Assistant page and dock): warehouse, item group, ABC class, stage, stock status; filter chips on each question | Done and verified | `components/analyst/filter-bar.tsx`; e2e |
+| Answer tables: search, sort, value filters, CSV | Done and verified | `components/analyst/answer-table.tsx`; e2e |
+| Duplicate review: why, checks, side by side, usage, recommended action | Done and verified | `master-data-page.tsx`; e2e |
+| Purchase plan page, Inventory balance tab, Lead times tab | Done and verified | `components/planning/procurement-views.tsx`; e2e |
