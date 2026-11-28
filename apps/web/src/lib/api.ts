@@ -391,6 +391,39 @@ export type CommitmentAnalysis = PlanningMeta & {
   approval_required: boolean;
 };
 
+/** Supplier price and quality over time (/api/planning/supplier-trends). Trendlines are fitted by the API. */
+export type TrendLine = {
+  start_date: string;
+  start_value: string;
+  end_date: string;
+  end_value: string;
+  slope_per_month: string;
+  change_pct: string | null;
+  direction: "rising" | "falling" | "flat";
+  points: number;
+};
+
+export type TrendPoint = { day: string; unit_price: string | null; rejection_pct: string | null; days_late: number | null; reference: string };
+
+export type SupplierTrend = {
+  supplier_id: string;
+  supplier_name: string;
+  slot: number;
+  points: TrendPoint[];
+  price_trend: TrendLine | null;
+  rejection_trend: TrendLine | null;
+  on_time_pct: string | null;
+  notes: string[];
+};
+
+export type SupplierTrendReport = PlanningMeta & {
+  item_id: string;
+  currency: string;
+  suppliers: SupplierTrend[];
+  excluded: string[];
+  findings: string[];
+};
+
 export type DuplicateFinding = {
   item_a: string;
   item_b: string;

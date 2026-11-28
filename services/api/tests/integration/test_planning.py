@@ -319,3 +319,27 @@ def test_capability_gap_audit_row_fits_the_audit_columns(
     assert gap.reason_code == "capability_gap"
     assert all(len(r.reason_code or "") <= 64 for r in rows)
     assert all(len(r.dataset or "") <= 64 for r in rows)
+
+
+def test_supplier_trends_compare_suppliers_with_fitted_lines(
+    svc: PlanningService, principals: dict[str, Principal]
+) -> None:
+    out = svc.supplier_trends(principals["delta.admin"], "RM-IMPELLER", AS_OF)
+    by_id = {s["supplier_id"]: s for s in out["suppliers"]}
+    assert out["currency"] == "SAR"
+    assert by_id["SUP-ALPHA"]["price_trend"]["direction"] == "rising"  # cheapest today, but creeping up
+    assert by_id["SUP-ALPHA"]["rejection_trend"]["direction"] == "rising"
+    assert by_id["SUP-GAMMA"]["price_trend"]["direction"] == "falling"
+    assert by_id["SUP-BETA"]["rejection_trend"]["direction"] == "flat"
+    assert by_id["SUP-OMEGA"]["price_trend"] is None  # one purchase: listed, never extrapolated
+    assert len(by_id["SUP-ALPHA"]["points"]) == 12
+    assert any(f.startswith("Alpha Foundry") and "rising" in f for f in out["findings"])
+
+
+def test_supplier_trends_need_cost_access_and_history(svc: PlanningService, principals: dict[str, Principal]) -> None:
+    with pytest.raises(AppError) as exc:
+        svc.supplier_trends(principals["delta.planner"], "RM-IMPELLER", AS_OF)
+    assert exc.value.status_code == 403
+    with pytest.raises(AppError) as exc:
+        svc.supplier_trends(principals["delta.admin"], "RM-CASING", AS_OF)  # only an open PO, nothing received
+    assert exc.value.status_code == 404

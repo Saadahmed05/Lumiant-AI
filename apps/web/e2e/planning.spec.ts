@@ -83,6 +83,16 @@ test("supplier comparison ranks by policy and lists ineligible suppliers with re
   await expect(table).toContainText("ISO 9001 expired");
   await expect(table).toContainText("supplier is not approved");
 
+  // Supplier trends: every supplier on one scale with fitted trendlines, plus a table view.
+  const trends = page.getByTestId("supplier-trends");
+  await expect(trends.getByTestId("trend-chart-price")).toBeVisible();
+  await expect(trends.getByTestId("trend-chart-rejection")).toBeVisible();
+  await expect(trends.getByTestId("trend-findings")).toContainText("Alpha Foundry");
+  await expect(trends.getByTestId("trend-SUP-OMEGA")).toContainText("not enough history");
+  await page.getByRole("button", { name: "Show table" }).click();
+  await expect(trends.locator("table")).toContainText("Beta Castings");
+  await page.getByRole("button", { name: "Show charts" }).click();
+
   await page.getByLabel("Ranking policy").selectOption("lowest_cost");
   await page.getByRole("button", { name: "Compare" }).click();
   await expect(page.getByTestId("supplier-recommendation")).toContainText("Alpha Foundry");

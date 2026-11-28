@@ -18,6 +18,7 @@ import {
   type BomLineView,
   type CommitmentAnalysis,
   type CommitmentAtRisk,
+  type SupplierTrendReport,
   type DuplicateFinding,
   type ExcessSupply,
   type FulfilmentLine,
@@ -157,6 +158,14 @@ export const useSupplierComparison = (q: SupplierQuery | null) =>
     queryKey: ["planning", "suppliers", q],
     queryFn: () => api.get<SupplierComparisonView>("/api/planning/suppliers", q ?? undefined),
     enabled: !!q,
+    retry: false,
+  });
+
+export const useSupplierTrends = (item: string | null) =>
+  useQuery({
+    queryKey: ["planning", "supplier-trends", item],
+    queryFn: () => api.get<SupplierTrendReport>("/api/planning/supplier-trends", { item: item ?? "" }),
+    enabled: !!item,
     retry: false,
   });
 
