@@ -527,3 +527,18 @@ Append-only. Newest entry at the bottom. Template in `../00-context/CONTEXT_FLOW
   - Narrowing now applies to every tool that accepts the filter (before: only 3 tools). The answer says when a filter cannot apply. Scope is checked as before.
 - **Answer tables:** search, sort, value filters for repeating columns, and CSV (formula-safe), on the returned rows only.
 - **Commands + results:** TEST_RUNS S12-1 … S12-4.
+
+## 2026-12-06 · S13 · Enterprise brief, Phase 0: audit + reorder-semantics fix (owner's master execution brief)
+- **Reproduced on production:** the screenshot question ran `below_reorder` (`mode: rules`). "Nearing" had no meaning; the 80 was a true `COUNT(*)`, but the answer gave no distinct items and no "15 of 80".
+- **Fixed:**
+  - `near` mode in `analyses/below_reorder.py` (on hand ≥ level and ≤ level × (1+p%)).
+  - Tenant policy `reorder_near_pct` (demo-alpha and demo-delta 20%; demo-beta unset).
+  - Assistant tool `near_reorder` and router rules. Resolution order: a stated %, then the tenant rule, then a clarifying question with choices.
+  - Both answers now report distinct items and truncation.
+- **Audit:** `docs/ENTERPRISE_PRODUCTION_AUDIT.md`.
+  - Production runs the rule matcher, with no LLM.
+  - No reservation, allocation or production-order datasets, so free stock and ATP are not computable.
+  - No sync layer.
+  - Phases 1–5 proposed.
+- **Commands + results:** TEST_RUNS S13-1 … S13-3.
+

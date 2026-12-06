@@ -325,6 +325,13 @@ class _Named:
         return " and ".join(f"{_DIM_LABEL[k]} {', '.join(v)}" for k, v in self.values.items())
 
 
+# "Nearing / approaching / close to" a reorder level is a different question from "below" it (TEST_RUNS S13).
+_NEAR = (
+    r"\b(near(ing|ly)?|close to|closing in|approach(ing)?|about to (hit|reach|go below|drop below)|almost (at|below|hit)|"
+    r"getting (close|near|low)|soon (hit|reach|need)|will soon)\b|within \d+(\.\d+)? ?(%|percent)"
+)
+_PCT = re.compile(r"within (\d+(?:\.\d+)?) ?(?:%|percent)", re.IGNORECASE)
+
 _QTY = re.compile(r"(?<![\w-])(\d+(?:\.\d+)?)\s*(units?|pcs|pieces|ea|kg|m|l|tons?)?(?![\w-])", re.IGNORECASE)
 
 _NOT_ITEM_WORDS = frozenset(
@@ -1001,7 +1008,24 @@ class RuleBasedProvider:
         # Excess first: "above the reordering rule maximum" names a reorder rule but asks about excess.
         if _has(q, r"excess|overstock|over-stock|above (the )?max|get rid of|clear out|too much stock"):
             return Decision("tools", [ToolCall("excess_stock", wh_arg)])
-        if _has(q, r"reorder|low stock|running low|below (the )?min"):
+        if _has(q, r"reorder|re-order|low stock|running low|below (the )?min") and _has(q, _NEAR):
+            pct_m = _PCT.search(q)
+            args_n: dict[str, Any] = dict(wh_arg)
+            if pct_m:
+                args_n["within_pct"] = pct_m.group(1)
+            elif ctx.query.tenants.get(ctx.principal.tenant_id).policies.reorder_near_pct is None:
+                return Decision(
+                    "clarify",
+                    message="How close to the reorder level counts as 'nearing'? Your organisation has no rule "
+                    "set, so choose one (or ask, for example, 'within 15% of the reorder level').",
+                    choices=[
+                        {"label": "Items within 10% above their reorder level"},
+                        {"label": "Items within 20% above their reorder level"},
+                        {"label": "Items already below their reorder level"},
+                    ],
+                )
+            return Decision("tools", [ToolCall("near_reorder", args_n)])
+        if _has(q, r"reorder|re-order|low stock|running low|below (the )?min"):
             return Decision("tools", [ToolCall("below_reorder", wh_arg)])
         if _has(
             q,
