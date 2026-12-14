@@ -37,8 +37,8 @@ _6 Dec 2026, branch `fix/reorder-semantics-and-enterprise-audit` from `main` at 
 | Purchase plan, supplier ranking, commitment protection, trends (P9) | Works (recommendation only) | `planning/procurement_plan.py`, `suppliers.py`, `commitment.py`; no PO is ever created |
 | Duplicates, lifecycle, balance, lead times | Works | PR #15 tests |
 | Physical vs usable stock (P6) | Partial | stock status exists; usable = unrestricted |
-| Allocated / reserved / free stock, ATP (P6, P8) | **Missing** | no reservation, allocation or production-order datasets; the term "free hoard stock" is not defined anywhere in the code or docs and needs the owner's definition |
-| Production orders, CO → PO → BOM traceability (P8) | **Missing** | MRP pegs planned orders to customer orders, but real production orders are not in the canonical model |
+| Allocated / reserved / free stock, ATP (P6, P8) | **Works (Phase 1, 14 Dec)** | `stock_reservation`, `production_order`, `production_component` datasets; `planning/stock_position.py`; `free_stock` tool; missing reservation data reported as unknown, never zero (`INVENTORY_ALLOCATION_AND_FREE_STOCK.md`). "Free hoard stock" is still undefined and needs the owner's definition |
+| Production orders, CO → PO → BOM traceability (P8) | **Works (Phase 1)** | released output is supply; component demand and reservations per order; `PRODUCTION_ORDER_INTELLIGENCE.md`. Capacity and routings still missing |
 | Replenishment with MOQ, lot sizes, lead times, safety stock (P9) | Works for planned buy orders | MRP lot sizing plus supplier MOQ and effective cost; reorder-point replenishment (non-MRP items) is not unified with it |
 | Human approval and draft-PO audit record (P9.4) | Partial | everything is recommendation-only and audited as reads; no draft or approval workflow object |
 | Natural-language understanding (P11, P12) | Partial | rule matcher plus ERP/Arabic terminology layer; LLM path off; clarifications exist for items, orders and now reorder proximity |
@@ -84,3 +84,23 @@ Each phase is a separate, tested PR. Nothing in phases 2–4 can be called compl
 
 - **Full API suite on this branch:** 1150 passed, 15 skipped (Redis/PostgreSQL-gated); ruff, format and mypy clean (TEST_RUNS S13-3). A latent test-helper flaw found on the way was fixed (ISSUES #78). One earlier run overlapped with code edits and is not counted.
 - **Production reproduction:** `POST /api/agent/chat` as `alpha.admin` on `lumiant-ai.vercel.app` returned `mode: rules`, `tool_calls: [below_reorder]` for the screenshot question (6 Dec 2026).
+
+## 6. Update 14 Dec 2026: Phase 1 delivered (branch `feature/stock-position-free-stock`)
+
+**Stock position: physical, usable, allocated, free and available-to-promise.**
+- Three new canonical datasets, loader support and the `stock_positions` engine.
+- API `GET /api/planning/stock-position`, and the assistant tool `free_stock`.
+
+**MRP now uses the commitments.**
+- Production, transfer and other reservations reduce usable stock.
+- Customer-order reservations are not deducted twice.
+- Released production-order output counts as supply.
+
+**Evidence.**
+- `tests/integration/test_stock_position.py` (15) uses hand-worked values.
+- Existing planning tests are unchanged.
+- The demo data was adjusted so the plant-level "make" scenario still exists.
+
+**Production deployment is blocked on the owner.**
+- Only he can merge to `main`, which Vercel deploys.
+- The Vercel account on this machine has no access to the `lumiant-ai` project.

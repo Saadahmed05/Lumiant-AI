@@ -542,3 +542,31 @@ Append-only. Newest entry at the bottom. Template in `../00-context/CONTEXT_FLOW
   - Phases 1–5 proposed.
 - **Commands + results:** TEST_RUNS S13-1 … S13-3.
 
+## 2026-12-14 · S14 · Phase 1: allocations, free stock, production orders (owner's enterprise brief v2)
+- **Verified first:**
+  - the reorder fix `6f9857d` is pushed, with no PR opened yet;
+  - `main` is still `d6f3c21`.
+- **Branch:** `feature/stock-position-free-stock`, stacked on the reorder fix.
+- **Canonical datasets:**
+  - `stock_reservation`, `production_order` and `production_component`;
+  - demo-delta data: PRD-5001, its reservations, a customer reservation and a closed one;
+  - the delta YAML mappings.
+- **Engine:** `planning/stock_position.py`.
+  - Physical, usable and not-usable by reason; allocated (open reservations, each counted once).
+  - Free (negative = over-allocated); unreserved customer and production demand; incoming supply.
+  - ATP as the lowest cumulative balance from each day on.
+  - Missing reservation data → None plus a gap.
+- **Loader:**
+  - non-customer reservations become MRP reservations;
+  - released production output becomes supply.
+- **API:** `GET /api/planning/stock-position`.
+- **Assistant:** tool `free_stock`.
+  - Routing for free, allocated, committed, ATP, "for new orders" and production-order use.
+  - The promise check reports each warehouse.
+  - Production-order use without an item asks which item.
+- **Docs:**
+  - `INVENTORY_ALLOCATION_AND_FREE_STOCK.md`, `PRODUCTION_ORDER_INTELLIGENCE.md` and `KNOWN_LIMITATIONS.md`;
+  - an update to the audit.
+- **Not done:** deployment. The owner merges `main`, and this Vercel account cannot reach the project. "Free hoard stock" is still undefined.
+- **Commands + results:** TEST_RUNS S14-1 … S14-2.
+

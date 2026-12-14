@@ -325,6 +325,17 @@ class _Named:
         return " and ".join(f"{_DIM_LABEL[k]} {', '.join(v)}" for k, v in self.values.items())
 
 
+# Free / allocated / committed stock and production-order use of a material (Phase 1, free_stock tool).
+_FREE_STOCK = (
+    r"free (stock|inventory|quantity|qty)|free for (new )?orders?|uncommitted|unallocated|unreserved|"
+    r"available[- ]to[- ]promise|\batp\b|(remain(s|ing)?|left|available|free) for new (orders?|production|customers?)|"
+    r"(stock|inventory|quantity|how much)\b[^?]{0,40}\b(already )?(allocated|reserved|committed)\b|"
+    r"(allocated|reserved|committed) (stock|inventory|quantity)|stock (position|breakdown)|"
+    r"without (affecting|touching|breaking) (existing |current )?(commitments|orders|reservations)|"
+    r"when (will|can|does) (the )?(stock|it|item|material)[^?]{0,30}(become )?available"
+)
+_PROD_USE = r"production orders? (are |is )?(using|consuming|need(ing)?|requir(e|ing))|which production orders?|work orders? (using|consuming)"
+
 # "Nearing / approaching / close to" a reorder level is a different question from "below" it (TEST_RUNS S13).
 _NEAR = (
     r"\b(near(ing|ly)?|close to|closing in|approach(ing)?|about to (hit|reach|go below|drop below)|almost (at|below|hit)|"
@@ -844,6 +855,28 @@ class RuleBasedProvider:
             return Decision(
                 "tools", [ToolCall("bom_explosion", {"item_id": str(item["item_id"]), "quantity": str(bom_qty)})]
             )
+        if _has(q, _FREE_STOCK) or _has(q, _PROD_USE):
+            item_m = re.search(r"\b([A-Z]{2,}[A-Z0-9]*(?:-[A-Z0-9]+)+|\d{6,})\b", question.upper())
+            fs_args: dict[str, Any] = {}
+            if item_m:
+                item, ask = self._item(item_m.group(1), ctx)
+                if ask:
+                    return ask
+                assert item is not None
+                fs_args["item_id"] = str(item["item_id"])
+                qty = _quantity_in(question, str(item["item_id"]))
+                if qty is not None and _has(q, r"new order|promise|deliver|need"):
+                    fs_args["quantity"] = str(qty)
+            elif _has(q, _PROD_USE) or _has(q, r"when (will|can|does)|new order of"):
+                return Decision(
+                    "clarify",
+                    message="Which item should I check? For example 'which production orders are using RM-CASING' or "
+                    "'how much free stock of FG-VALVE-50'.",
+                )
+            wh = self._warehouses(q, ctx)
+            if len(wh) == 1:
+                fs_args["warehouse_id"] = wh[0]
+            return Decision("tools", [ToolCall("free_stock", fs_args)])
         order_m = _ORDER_ID.search(question.upper())
         order = order_m.group(1) if order_m else None
         if has("customer_order_line") and has("supplier_item") and _commitment_intent(q, order):
